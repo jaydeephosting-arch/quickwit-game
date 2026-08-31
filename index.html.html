@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickWit — A Fast Trivia Game That Teaches You Something</title>
+<meta name="description" content="QuickWit is a free, fast-paced trivia game covering science, words, numbers and world facts. Answer quickly, build streaks, and learn a fun fact after every question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D6;
+    --paper-deep: #E2D9C4;
+    --ink: #1B2430;
+    --ink-soft: #4A5262;
+    --teal: #1F6F5C;
+    --teal-deep: #165445;
+    --mustard: #E8A33D;
+    --coral: #C4574B;
+    --card: #FBF8F1;
+    --line: #C9BFA8;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(31,111,92,0.06), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(232,163,61,0.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .stage{
+    width:100%;
+    max-width:560px;
+  }
+  h1,h2,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  /* ---------- Header ---------- */
+  .brand{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand-name{
+    font-size:22px;
+    font-weight:700;
+  }
+  .brand-tag{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  /* ---------- Panels ---------- */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 32px;
+    box-shadow:0 1px 0 rgba(27,36,48,0.04);
+  }
+  .center{text-align:center;}
+  .lede{
+    font-size:16px;
+    line-height:1.5;
+    color:var(--ink-soft);
+    margin:14px 0 26px;
+  }
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    border-radius:10px;
+    padding:14px 26px;
+    background:var(--teal);
+    color:#fff;
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn:hover{background:var(--teal-deep); transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--teal-deep);
+    border:1.5px solid var(--teal);
+  }
+  .btn-ghost:hover{background:rgba(31,111,92,0.08);}
+  /* ---------- Category chips ---------- */
+  .chips{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .chip{
+    font-size:13px;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    background:var(--paper);
+  }
+  /* ---------- Gameplay ---------- */
+  .hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .hearts span{opacity:0.25; margin-right:2px;}
+  .hearts span.on{opacity:1;}
+  .timerbar{
+    height:5px;
+    background:var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .timerfill{
+    height:100%;
+    background:var(--mustard);
+    width:100%;
+    transform-origin:left;
+  }
+  .qcat{
+    font-size:12px;
+    color:var(--teal-deep);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .qtext{
+    font-size:22px;
+    line-height:1.35;
+    margin-bottom:24px;
+    min-height:60px;
+  }
+  .options{
+    display:grid;
+    gap:10px;
+  }
+  .opt{
+    text-align:left;
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:13px 16px;
+    font-size:15px;
+    font-family:'Work Sans', sans-serif;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .opt:hover{border-color:var(--teal);}
+  .opt.correct{
+    background:rgba(31,111,92,0.14);
+    border-color:var(--teal);
+  }
+  .opt.wrong{
+    background:rgba(196,87,75,0.14);
+    border-color:var(--coral);
+  }
+  .opt:disabled{cursor:default;}
+  .fact{
+    margin-top:20px;
+    padding-top:18px;
+    border-top:1px dashed var(--line);
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    display:none;
+  }
+  .fact.show{display:block;}
+  .fact b{color:var(--ink);}
+  .next-row{
+    margin-top:20px;
+    display:none;
+  }
+  .next-row.show{display:block;}
+  /* ---------- Score row ---------- */
+  .scorerow{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:16px 0 4px;
+  }
+  .scorerow b{
+    color:var(--ink);
+    font-family:'Fraunces', serif;
+    font-size:17px;
+  }
+  /* ---------- Game over ---------- */
+  .bignum{
+    font-size:56px;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    color:var(--teal-deep);
+    margin:6px 0 2px;
+  }
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:18px;
+  }
+  .hidden{display:none;}
+  @media (max-width:480px){
+    .panel{padding:26px 20px;}
+    .qtext{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="brand">
+    <div class="brand-name">QuickWit</div>
+    <div class="brand-tag">learn a little, every round</div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="panel center" id="screen-start">
+    <h1 class="display">Answer fast. Learn something real.</h1>
+    <p class="lede">Four categories, one at a time, ten seconds each. Every question ends with a fact worth keeping — right or wrong.</p>
+    <div class="chips">
+      <span class="chip">Science</span>
+      <span class="chip">Words</span>
+      <span class="chip">Numbers</span>
+      <span class="chip">World</span>
+    </div>
+    <button class="btn" onclick="startGame()">Start round</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="panel hidden" id="screen-game">
+    <div class="hud">
+      <div class="hearts" id="hearts"></div>
+      <div>Streak: <b id="streakVal">0</b></div>
+      <div>Score: <b id="scoreVal">0</b></div>
+    </div>
+    <div class="timerbar"><div class="timerfill" id="timerfill"></div></div>
+    <div class="qcat" id="qcat">CATEGORY</div>
+    <div class="qtext" id="qtext">Question text goes here</div>
+    <div class="options" id="options"></div>
+    <div class="fact" id="fact"><b>Fact:</b> <span id="factText"></span></div>
+    <div class="next-row" id="nextRow">
+      <button class="btn" onclick="nextQuestion()">Next question</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div class="panel center hidden" id="screen-over">
+    <div class="qcat" style="text-align:center;">ROUND COMPLETE</div>
+    <div class="bignum" id="finalScore">0</div>
+    <p class="lede" id="finalLine">points this round.</p>
+    <div class="scorerow">
+      <div>Best streak<br><b id="finalStreak">0</b></div>
+      <div>Questions right<br><b id="finalCorrect">0</b></div>
+    </div>
+    <div style="margin-top:22px; display:flex; gap:10px; justify-content:center;">
+      <button class="btn" onclick="startGame()">Play again</button>
+    </div>
+  </div>
+
+  <footer>Made with QuickWit &middot; no sign-up, no downloads</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  // SCIENCE
+  {cat:"Science", q:"What gas do plants absorb from the air to make food?", opts:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"], a:1, fact:"Plants pull in carbon dioxide and, using sunlight, convert it into sugar — releasing oxygen as a byproduct."},
+  {cat:"Science", q:"Which organ pumps blood through the human body?", opts:["Lungs","Liver","Heart","Kidney"], a:2, fact:"The heart beats about 100,000 times a day, pushing roughly 2,000 gallons of blood through the body."},
+  {cat:"Science", q:"What is the closest planet to the Sun?", opts:["Venus","Mercury","Earth","Mars"], a:1, fact:"Mercury has almost no atmosphere, so its surface swings from 800°F in daylight to -290°F at night."},
+  {cat:"Science", q:"What force pulls objects toward the Earth?", opts:["Magnetism","Friction","Gravity","Tension"], a:2, fact:"Gravity is actually the weakest of the four fundamental forces, but it dominates at planetary scale."},
+  {cat:"Science", q:"How many bones are in the adult human body?", opts:["186","206","226","246"], a:1, fact:"Babies are born with about 300 bones — many fuse together as the skeleton matures into adulthood."},
+  {cat:"Science", q:"What part of the cell contains its genetic material?", opts:["Nucleus","Mitochondria","Cytoplasm","Membrane"], a:0, fact:"The nucleus holds nearly all of a cell's DNA, coiled tightly enough to fit despite being about 2 meters long unwound."},
+  {cat:"Science", q:"Which state of matter has a fixed volume but no fixed shape?", opts:["Solid","Liquid","Gas","Plasma"], a:1, fact:"Liquids take the shape of their container while keeping the same volume, thanks to loosely bonded molecules."},
+  {cat:"Science", q:"What is the most abundant gas in Earth's atmosphere?", opts:["Oxygen","Carbon dioxide","Nitrogen","Argon"], a:2, fact:"Nitrogen makes up about 78% of the air we breathe — oxygen is only around 21%."},
+
+  // WORDS
+  {cat:"Words", q:"Which word means the opposite of 'transparent'?", opts:["Clear","Opaque","Fragile","Rigid"], a:1, fact:"'Opaque' comes from Latin opacus, meaning shaded or dark."},
+  {cat:"Words", q:"What does the prefix 'bene-' mean, as in 'benevolent'?", opts:["Bad","Good","Before","After"], a:1, fact:"'Bene-' comes from Latin for 'good' or 'well' — the same root gives us 'benefit' and 'benefactor'."},
+  {cat:"Words", q:"Which word is a synonym for 'reticent'?", opts:["Talkative","Reserved","Angry","Curious"], a:1, fact:"'Reticent' describes someone reluctant to speak freely — it shares a root with 'silent.'"},
+  {cat:"Words", q:"A word that sounds like what it describes (e.g. 'buzz') is called:", opts:["Metaphor","Onomatopoeia","Alliteration","Simile"], a:1, fact:"Onomatopoeia comes from Greek, literally meaning 'making of names' or 'making of words.'"},
+  {cat:"Words", q:"What does 'ubiquitous' mean?", opts:["Rare", "Found everywhere", "Dangerous", "Ancient"], a:1, fact:"'Ubiquitous' traces back to Latin ubique, meaning 'everywhere.'"},
+  {cat:"Words", q:"Which is the correct plural of 'phenomenon'?", opts:["Phenomenons","Phenomena","Phenomenas","Phenomenae"], a:1, fact:"'Phenomenon' is Greek in origin, and Greek-derived words often keep their original plural form, like 'criteria' from 'criterion.'"},
+  {cat:"Words", q:"What does 'candid' mean?", opts:["Hidden","Honest and direct","Confused","Formal"], a:1, fact:"'Candid' comes from Latin candidus, meaning 'white' or 'bright' — it evolved to mean openness and honesty."},
+  {cat:"Words", q:"Which word means a strong dislike or disgust?", opts:["Aversion","Admiration","Affection","Ambition"], a:0, fact:"'Aversion' comes from Latin avertere — 'to turn away from.'"},
+
+  // NUMBERS
+  {cat:"Numbers", q:"What is 15% of 200?", opts:["20","30","25","35"], a:1, fact:"A quick trick: 10% of 200 is 20, and 5% is half of that (10) — add them together to get 30."},
+  {cat:"Numbers", q:"What is the next number in the sequence: 2, 4, 8, 16, __?", opts:["24","28","32","30"], a:2, fact:"Each number doubles the one before it — this is called a geometric sequence."},
+  {cat:"Numbers", q:"How many sides does a hexagon have?", opts:["5","6","7","8"], a:1, fact:"'Hexagon' comes from Greek hex (six) and gonia (angle)."},
+  {cat:"Numbers", q:"What is the value of 7 squared?", opts:["14","42","49","56"], a:2, fact:"Squaring a number means multiplying it by itself: 7 × 7 = 49."},
+  {cat:"Numbers", q:"If a train travels 60 miles in 1 hour, how far in 3 hours at the same speed?", opts:["120 miles","150 miles","180 miles","200 miles"], a:2, fact:"Distance = speed × time, so 60 mph × 3 hours = 180 miles."},
+  {cat:"Numbers", q:"What is the smallest prime number?", opts:["0","1","2","3"], a:2, fact:"1 isn't considered prime because prime numbers must have exactly two distinct factors — 1 only has one."},
+  {cat:"Numbers", q:"What is 3/4 written as a percentage?", opts:["34%","43%","75%","70%"], a:2, fact:"To convert a fraction to a percentage, divide the top by the bottom and multiply by 100: 3 ÷ 4 = 0.75 = 75%."},
+  {cat:"Numbers", q:"What is the sum of the interior angles of a triangle?", opts:["90°","180°","270°","360°"], a:1, fact:"This holds true for every triangle, no matter its shape — it's a fixed rule of flat (Euclidean) geometry."},
+
+  // WORLD
+  {cat:"World", q:"Which is the longest river in the world?", opts:["Amazon","Nile","Yangtze","Mississippi"], a:1, fact:"The Nile and the Amazon are often debated, but most measurements put the Nile slightly ahead at about 4,130 miles."},
+  {cat:"World", q:"Which country has the largest population?", opts:["United States","China","India","Indonesia"], a:2, fact:"India passed China in total population in 2023, according to United Nations estimates."},
+  {cat:"World", q:"What is the smallest country in the world by area?", opts:["Monaco","San Marino","Vatican City","Liechtenstein"], a:2, fact:"Vatican City covers just about 0.17 square miles — smaller than most golf courses."},
+  {cat:"World", q:"Which ocean is the largest?", opts:["Atlantic","Indian","Arctic","Pacific"], a:3, fact:"The Pacific Ocean covers more area than all of Earth's landmasses combined."},
+  {cat:"World", q:"Mount Everest is located on the border of Nepal and which other country?", opts:["India","China (Tibet)","Bhutan","Pakistan"], a:1, fact:"Everest sits on the Nepal–Tibet border, and its official height was last remeasured at 29,031.7 feet in 2020."},
+  {cat:"World", q:"Which continent is the Sahara Desert located on?", opts:["Asia","Australia","Africa","South America"], a:2, fact:"The Sahara is roughly the size of the entire United States and is the largest hot desert in the world."},
+  {cat:"World", q:"Which ancient wonder still stands today?", opts:["Colossus of Rhodes","Hanging Gardens","Great Pyramid of Giza","Lighthouse of Alexandria"], a:2, fact:"The Great Pyramid of Giza, built around 2560 BC, is the only one of the Seven Ancient Wonders still largely intact."},
+  {cat:"World", q:"Which country is home to the most time zones?", opts:["Russia","United States","France","China"], a:2, fact:"Thanks to its overseas territories, France spans 12 time zones — more than any other country, even Russia."}
+];
+
+let deck = [];
+let idx = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let correctCount = 0;
+let lives = 3;
+let timerInterval = null;
+let timeLeft = 10;
+const TIME_LIMIT = 10;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startGame(){
+  deck = shuffle(QUESTIONS);
+  idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0; lives = 3;
+  show('screen-game');
+  renderHearts();
+  updateHud();
+  loadQuestion();
+}
+
+function show(id){
+  ['screen-start','screen-game','screen-over'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s!==id);
+  });
+}
+
+function renderHearts(){
+  const el = document.getElementById('hearts');
+  el.innerHTML = '';
+  for(let i=0;i<3;i++){
+    const s = document.createElement('span');
+    s.textContent = '♥';
+    s.className = i < lives ? 'on' : '';
+    el.appendChild(s);
+  }
+}
+
+function updateHud(){
+  document.getElementById('streakVal').textContent = streak;
+  document.getElementById('scoreVal').textContent = score;
+}
+
+function loadQuestion(){
+  if(idx >= deck.length || lives <= 0){
+    return endGame();
+  }
+  const item = deck[idx];
+  document.getElementById('qcat').textContent = item.cat.toUpperCase();
+  document.getElementById('qtext').textContent = item.q;
+  document.getElementById('fact').classList.remove('show');
+  document.getElementById('nextRow').classList.remove('show');
+
+  const optsWrap = document.getElementById('options');
+  optsWrap.innerHTML = '';
+  item.opts.forEach((optText, i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = optText;
+    b.onclick = ()=>selectAnswer(i);
+    optsWrap.appendChild(b);
+  });
+
+  timeLeft = TIME_LIMIT;
+  const fill = document.getElementById('timerfill');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  requestAnimationFrame(()=>{
+    fill.style.transition = `width ${TIME_LIMIT}s linear`;
+    fill.style.width = '0%';
+  });
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timeLeft -= 1;
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      selectAnswer(-1);
+    }
+  }, 1000);
+}
+
+function selectAnswer(choice){
+  clearInterval(timerInterval);
+  const item = deck[idx];
+  const buttons = document.querySelectorAll('#options .opt');
+  buttons.forEach((b,i)=>{
+    b.disabled = true;
+    if(i === item.a) b.classList.add('correct');
+    else if(i === choice) b.classList.add('wrong');
+  });
+
+  if(choice === item.a){
+    streak += 1;
+    bestStreak = Math.max(bestStreak, streak);
+    correctCount += 1;
+    const bonus = Math.min(streak, 5) * 2;
+    score += 10 + bonus;
+  } else {
+    streak = 0;
+    lives -= 1;
+    renderHearts();
+  }
+  updateHud();
+
+  document.getElementById('factText').textContent = item.fact;
+  document.getElementById('fact').classList.add('show');
+  document.getElementById('nextRow').classList.add('show');
+}
+
+function nextQuestion(){
+  idx += 1;
+  if(lives <= 0 || idx >= deck.length){
+    endGame();
+  } else {
+    loadQuestion();
+  }
+}
+
+function endGame(){
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalLine').textContent = lives <= 0
+    ? "Out of lives — that's the round."
+    : "Full round complete.";
+  document.getElementById('finalStreak').textContent = bestStreak;
+  document.getElementById('finalCorrect').textContent = correctCount + ' / ' + Math.min(idx+ (lives<=0?1:0), deck.length);
+  show('screen-over');
+}
+</script>
+</body>
+</html>
